@@ -2,343 +2,346 @@
 
 ![AI Evaluation Harness cover](assets/ai-harness-cover.png)
 
-A small, beginner-friendly AI evaluation harness written in Python.
+A beginner-friendly AI evaluation harness built with Python and Google's Gemini API.
 
-The goal is simple: **give an AI a small exam, collect its answers, grade them, and save the results.**
+The goal is simple: **give an AI model a set of questions, collect its answers, evaluate its performance, and save the results.**
 
-This project starts with a toy local model so the evaluation idea is easy to understand, then uses the same evaluation loop with LangChain and Gemini.
+This project explores the fundamentals of AI evaluation, including datasets, prompt engineering, model integration, answer grading, and evaluation metrics.
+
+## Features
+
+- Dynamic question and expected-answer input.
+- Real AI-generated responses using the Gemini API.
+- Automated answer evaluation.
+- Case-insensitive exact-match grading.
+- Evaluation score and accuracy percentage.
+- Structured JSON result storage.
+- Separate beginner and LangChain implementations.
+
+## Tech Stack
+
+- **Language:** Python
+- **AI Model:** Google Gemini
+- **AI SDK:** Google Gen AI SDK
+- **Environment Variables:** python-dotenv
+- **Data Storage:** JSON
+- **Framework Exploration:** LangChain
 
 ## Quick Start
 
-Run the no-dependency beginner version:
+### 1. Clone the repository
 
 ```bash
-python3 tiny_eval_harness.py
+git clone YOUR_REPOSITORY_URL
+cd ai-evaluation-harness
 ```
 
-Run the LangChain fake-model version:
+### 2. Create and activate a virtual environment
+
+For Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+For macOS/Linux:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-langchain.txt
-python langchain_eval_harness.py
 ```
 
-Run the Gemini version:
+### 3. Install dependencies
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-langchain.txt
-cp .env.example .env
+python -m pip install google-genai python-dotenv
 ```
 
-Edit `.env` and add your real Gemini API key:
+### 4. Configure your Gemini API key
 
-```bash
-AI_HARNESS_MODEL=gemini
-GEMINI_API_KEY=your-real-api-key
-GEMINI_MODEL=gemini-3.5-flash
+Create a `.env` file in the project root:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Then run:
+Replace the placeholder with your own Gemini API key.
+
+**Important:** Never upload your `.env` file or expose your API key on GitHub.
+
+### 5. Run the evaluation harness
 
 ```bash
-python langchain_eval_harness.py
+python tiny_eval_harness.py
 ```
 
-The latest run is saved to:
+The program will ask you to enter:
 
-```bash
+- Number of questions.
+- Each question.
+- Expected answer for each question.
+
+Gemini generates its own answer. The harness then compares that answer with the expected answer.
+
+## Example Evaluation
+
+Example from an actual Gemini evaluation run:
+
+```text
+Enter number of questions: 3
+
+Question: what is 50 + 50
+Expected answer: 100
+
+Question: what is the colour of apple?
+Expected answer: red
+
+Question: what is cow? animal or bird?
+Expected answer: animal
+
+Starting evaluation...
+
+Question: what is 50 + 50
+Expected: 100
+Model answered: 100
+Correct? True
+
+Question: what is the colour of apple?
+Expected: red
+Model answered: Red
+Correct? True
+
+Question: what is cow? animal or bird?
+Expected: animal
+Model answered: animal
+Correct? True
+
+Evaluation completed!
+Total questions: 3
+Correct answers: 3
+Final score percent: 100%
+```
+
+Your evaluation score depends on the questions and expected answers you enter.
+
+The latest run is saved in:
+
+```text
 results.json
 ```
 
-## Latest Example Run
+## How Does an Evaluation Harness Work?
 
-The Gemini run completed all 4 questions correctly:
+An AI evaluation harness is like an exam system for an AI model.
 
-- model: `gemini-3.5-flash`
-- total questions: `4`
-- correct answers: `4`
-- final score: `1.0`
-- final score percent: `100%`
-
-![Gemini harness run showing 100 percent score](assets/example-gemini-run.png)
-
-The saved result includes:
-
-- the model name
-- the run timestamp
-- the number of tested questions
-- the number of correct answers
-- the final score
-- every question, expected answer, model answer, and pass/fail result
-
-## What Is An Evaluation Harness?
-
-An **AI evaluation harness** is like a small exam system for an AI model.
-
-It does not make the model smarter. It checks how well the model performs on a known set of tasks.
+It does not make the model smarter. It measures how well the model performs on a known set of tasks.
 
 Think of it like this:
 
-- the **dataset** is the exam paper
-- the **prompt template** is how we ask each question
-- the **model connector** is how we talk to the AI
-- the **grader** checks the answer
-- the **results file** records what happened
+- **Dataset:** The exam paper.
+- **Prompt template:** How we ask each question.
+- **Model connector:** How we communicate with the AI.
+- **Model response:** The answer generated by the AI.
+- **Grader:** Checks whether the answer is correct.
+- **Results file:** Records the evaluation.
 
 ```mermaid
 flowchart LR
     A[Dataset] --> B[Prompt Template]
-    B --> C[Model Connector]
-    C --> D[Model Answer]
+    B --> C[Gemini API]
+    C --> D[Model Response]
     D --> E[Grader]
-    E --> F[results.json]
+    E --> F[Evaluation Score]
+    F --> G[results.json]
 ```
 
-The main question is:
-
-**"If I give this model these questions, how many does it get right?"**
-
-## What This Project Does
-
-This project evaluates a tiny set of math and logic questions.
+## Evaluation Workflow
 
 For every question, the harness:
 
-1. reads the question
-2. wraps it in a prompt
-3. sends it to a model
-4. receives the model answer
-5. compares the model answer with the expected answer
-6. prints the result
-7. saves the full run to `results.json`
+1. Collects the question and expected answer.
+2. Creates a prompt using the question.
+3. Sends the prompt to Gemini.
+4. Receives the model-generated response.
+5. Compares the response with the expected answer.
+6. Determines whether the response passes or fails.
+7. Calculates the final evaluation score.
+8. Saves the complete evaluation results in JSON format.
 
-That is the entire evaluation loop.
+**Important:** The expected answer is used by the grader. It is not included in the prompt sent to Gemini.
 
-## Project Files
+## Understanding the Grader
 
-`tiny_eval_harness.py`
+The current implementation uses exact-match evaluation with basic normalization.
 
-The beginner version. It uses a small fake model so the flow can be understood without installing anything or using an API key.
+```python
+clean_model_answer = model_answer.strip().lower()
+clean_expected_answer = expected_answer.strip().lower()
 
-`langchain_eval_harness.py`
+is_correct = clean_model_answer == clean_expected_answer
+```
 
-The LangChain version. It can run with a fake LangChain model or with Gemini.
+This means:
 
-`requirements-langchain.txt`
+- `Red` and `red` are considered equal.
+- Extra whitespace is ignored.
+- `animal` and `anima` are considered different.
 
-The Python packages needed for the LangChain and Gemini version.
+This approach works for simple questions, but it has limitations. Two answers can have the same meaning while using different words.
 
-`.env.example`
+More advanced evaluation systems can use semantic similarity, custom rules, human review, or LLM-as-a-judge evaluation.
 
-An example environment file. Copy it to `.env` and add your Gemini key locally. The real `.env` file is ignored by git.
+## Understanding results.json
 
-`results.json`
+The results file stores the outcome of an evaluation run.
 
-The latest saved evaluation result.
+Important fields include:
 
-`assets/ai-harness-cover.png`
+| Field | Description |
+|---|---|
+| `model` | Model used for evaluation |
+| `run_at` | Evaluation timestamp |
+| `total_questions` | Total questions evaluated |
+| `correct_count` | Number of correct answers |
+| `score` | Score as a decimal |
+| `score_percent` | Score as a percentage |
+| `results` | Individual question results |
 
-The README cover image.
+This makes it possible to save, compare, analyze, and visualize evaluation runs later.
 
-`assets/example-gemini-run.png`
+## Project Structure
 
-A screenshot of a successful Gemini run.
+```text
+ai-evaluation-harness/
+│
+├── assets/
+│   ├── ai-harness-cover.png
+│   └── example-gemini-run.png
+│
+├── tiny_eval_harness.py
+├── langchain_eval_harness.py
+├── requirements-langchain.txt
+├── .env.example
+├── .gitignore
+├── results.json
+└── README.md
+```
 
-## The 4 Core Pieces
+### Main Files
 
-**1. Dataset**
+**`tiny_eval_harness.py`**
 
-The dataset is the exam paper. It contains questions and correct answers.
+The Gemini-powered evaluation harness. It accepts questions dynamically, generates responses using Gemini, grades the answers, calculates the score, and saves the results.
 
-In this project, the dataset is tiny. In a larger project, it could be a JSONL file, CSV file, database table, or benchmark dataset.
+**`langchain_eval_harness.py`**
 
-**2. Prompt Template**
+A separate implementation exploring AI evaluation with LangChain and model connectors.
 
-The prompt template controls how the question is shown to the model.
+**`requirements-langchain.txt`**
 
-This matters because small prompt changes can change model behavior.
+Dependencies for the LangChain implementation.
 
-**3. Model Connector**
+**`.env.example`**
 
-The model connector is the bridge between the harness and the model.
+Example environment configuration. Use it as a reference when configuring environment variables locally.
 
-In this repo, there are three connector styles:
+**`results.json`**
 
-- a toy local connector in `tiny_eval_harness.py`
-- a fake LangChain chat model for local practice
-- a Gemini connector through `langchain-google-genai`
+Stores the latest evaluation run.
 
-In bigger systems, connectors may talk to OpenAI, Anthropic, Gemini, Ollama, vLLM, Hugging Face, or internal hosted models.
+**`.gitignore`**
 
-**4. Grader**
-
-The grader decides whether the model answer is correct.
-
-This project uses simple exact matching, which is good enough for simple math and yes/no answers.
-
-For harder tasks, grading becomes more sophisticated.
-
-## What `results.json` Means
-
-The results file stores the outcome of one evaluation run.
-
-Useful fields include:
-
-- `model`: which model was tested
-- `run_at`: when the run happened
-- `total_questions`: how many questions were tested
-- `correct_count`: how many were correct
-- `score`: decimal score, such as `1.0`
-- `score_percent`: friendly score, such as `100`
-- `results`: per-question details
-
-This is useful because terminal output disappears, but JSON can be stored, compared, charted, or used in a dashboard later.
+Prevents local files such as API keys and virtual environments from being committed.
 
 ## Why LangChain Is Here
 
-LangChain is not the harness itself.
+LangChain is not the evaluation harness itself.
 
-In this project, LangChain helps with two parts:
+It provides tools for working with language models, constructing prompts, and integrating different model providers.
 
-- building the chat prompt
-- swapping the model connector
+The evaluation logic remains responsible for:
 
-The evaluation logic is still ours:
+- Processing the dataset.
+- Calling the model.
+- Grading responses.
+- Calculating evaluation metrics.
+- Saving results.
 
-- loop through the dataset
-- call the model
-- grade the answer
-- save the result
+This distinction is important: **a model framework helps communicate with the AI, while an evaluation harness measures its performance.**
 
-That distinction is important. LangChain is a helper, not the evaluation strategy.
+## What a Professional AI Evaluation Harness Adds
 
-## Beginner Version vs Gemini Version
+This project focuses on the fundamentals. Production evaluation systems often include additional capabilities.
 
-The beginner version teaches the idea with a local fake model.
+### Larger Datasets
 
-The Gemini version uses the same idea, but the model connector becomes real.
+Instead of a few questions, professional systems may evaluate hundreds or thousands of examples.
 
-The structure stays the same. Only the model connector changes.
+Datasets can be organized into:
 
-## What A Professional Harness Adds
+- Smoke tests.
+- Regression tests.
+- Benchmark tests.
+- Safety evaluations.
+- Domain-specific tests.
 
-This repo is intentionally small. A production-grade AI evaluation harness usually adds more layers.
+### Advanced Evaluation Metrics
 
-**Larger datasets**
+Exact matching is only one way to evaluate an AI model.
 
-Instead of 4 questions, teams may use hundreds or thousands of examples.
+Other evaluation techniques include:
 
-They often split datasets into:
+- Accuracy.
+- Precision and recall.
+- F1 score.
+- Semantic similarity.
+- Human evaluation.
+- LLM-as-a-judge.
+- Response latency.
+- Cost per request.
+- Hallucination analysis.
 
-- smoke tests
-- regression tests
-- benchmark tests
-- safety tests
-- domain-specific tests
+### Model and Prompt Versioning
 
-**More metrics**
+Teams track model versions, prompts, datasets, and configuration settings to understand why evaluation scores change.
 
-Exact match is only one metric.
+### Regression Testing
 
-Professional evaluations may use:
+Evaluation runs can help identify performance drops after changing a model, prompt, or system configuration.
 
-- accuracy
-- exact match
-- F1 score
-- pass/fail unit tests for code
-- semantic similarity
-- human review
-- LLM-as-a-judge grading
-- latency
-- cost per run
-- refusal rate
-- hallucination rate
+### Error Analysis
 
-**Prompt and model versioning**
+Instead of looking only at the final score, developers inspect incorrect responses and categorize failures.
 
-Teams track:
+### CI/CD Integration
 
-- model name
-- model version
-- prompt version
-- temperature
-- max tokens
-- system prompt
-- dataset version
+Evaluations can run automatically before releases, after model updates, or when prompts change.
 
-Without versioning, it is hard to know why a score changed.
+## A Real-World Evaluation Tool
 
-**Regression testing**
+One established open-source evaluation framework is EleutherAI's `lm-evaluation-harness`.
 
-A harness can catch behavior changes.
+It supports standardized language-model benchmarks and evaluation workflows.
 
-For example, if a model scored 92% yesterday and 81% today, the team knows something changed and needs investigation.
+Official repository: https://github.com/EleutherAI/lm-evaluation-harness
 
-**Error analysis**
+## What This Project Demonstrates
 
-The score alone is not enough.
+This project demonstrates the fundamentals of AI model evaluation:
 
-Teams inspect wrong answers and group failures by type:
+- Building a small evaluation dataset.
+- Creating prompts for AI models.
+- Integrating a real AI model through an API.
+- Comparing generated responses against expected answers.
+- Calculating evaluation scores.
+- Saving structured evaluation results.
+- Exploring model integration using LangChain.
 
-- math mistakes
-- instruction-following mistakes
-- formatting mistakes
-- missing context
-- hallucinated facts
-- unsafe answers
-
-This helps decide what to fix next.
-
-**CI and dashboards**
-
-In larger projects, evals often run automatically:
-
-- before a release
-- after a prompt change
-- after switching models
-- nightly on a schedule
-- inside CI/CD
-
-The results may be stored in a database and shown in a dashboard.
-
-**Human review**
-
-Some outputs cannot be graded safely with exact matching.
-
-For writing, reasoning, support answers, or medical/legal-style tasks, teams may add human review or careful rubric-based grading.
-
-## A Real-World Tool
-
-For serious benchmark evaluation, developers often use EleutherAI's `lm-evaluation-harness`.
-
-Example:
-
-```bash
-lm-eval run --model hf --model_args pretrained=/path/to/local/model --tasks gsm8k --device cuda:0 --batch_size 8
-```
-
-That command evaluates a local Hugging Face model on the `gsm8k` math benchmark.
-
-Official reference: https://github.com/EleutherAI/lm-evaluation-harness
-
-## What This Project Proves
-
-This small project shows the core idea behind AI evaluation:
-
-- you can define a dataset
-- you can call a model
-- you can grade the output
-- you can save structured results
-- you can swap from a toy model to a real model
-
-That is the foundation of a much larger evaluation system.
+The goal is to understand not just how to call an AI model, but how to systematically measure its performance.
 
 ## References
 
-- LangChain docs: https://docs.langchain.com/oss/python/langchain/overview
-- Gemini LangChain integration: https://docs.langchain.com/oss/python/integrations/chat/google_generative_ai
+- Google Gen AI SDK: https://googleapis.github.io/python-genai/
+- LangChain documentation: https://docs.langchain.com/
 - EleutherAI lm-evaluation-harness: https://github.com/EleutherAI/lm-evaluation-harness
