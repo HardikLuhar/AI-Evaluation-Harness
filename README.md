@@ -318,14 +318,6 @@ Instead of looking only at the final score, developers inspect incorrect respons
 
 Evaluations can run automatically before releases, after model updates, or when prompts change.
 
-## A Real-World Evaluation Tool
-
-One established open-source evaluation framework is EleutherAI's `lm-evaluation-harness`.
-
-It supports standardized language-model benchmarks and evaluation workflows.
-
-Official repository: https://github.com/EleutherAI/lm-evaluation-harness
-
 ## What This Project Demonstrates
 
 This project demonstrates the fundamentals of AI model evaluation:
